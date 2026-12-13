@@ -3,28 +3,523 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tradecrest</title>
+<title>Tradecrest — Sea Trade Tycoon</title>
+<meta name="description" content="A calm, real-time commodity-trading tycoon for iPhone, iPad and Mac. Twelve cities on one illustrated sea, repeating trade routes that run themselves, and no ads.">
+<meta name="theme-color" content="#0A222C">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tradecrest">
+<meta property="og:title" content="Tradecrest — Sea Trade Tycoon">
+<meta property="og:description" content="Start in debt on an illustrated sea of twelve cities. Build repeating trade loops, watch prices drift, and grow the most valuable trading house on the Verdant Sea.">
+<meta property="og:url" content="https://benjamin-mogensen.github.io/tradewinds-site/">
+<meta property="og:image" content="https://benjamin-mogensen.github.io/tradewinds-site/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
-  :root { color-scheme: light dark; }
+  :root {
+    color-scheme: dark;
+    --hud: #123642;
+    --bg-top: #14404F;
+    --bg-bottom: #0A222C;
+    --parchment: #F3E4C4;
+    --ink: #2B2116;
+    --sea-deep: #1E5B78;
+    --sea-shallow: #3FA9B8;
+    --gold: #E6B325;
+    --brass-hi: #F4D77A;
+    --brass-lo: #B8862B;
+    --positive: #2E8B57;
+    --muted: rgba(243, 228, 196, 0.74);
+    --hairline: rgba(230, 179, 37, 0.24);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { background: var(--bg-bottom); }
+
   body {
-    font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    max-width: 40rem; margin: 0 auto; padding: 4rem 1.25rem;
+    margin: 0;
+    color: var(--parchment);
+    font: 17px/1.65 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, var(--bg-top) 0%, #0D2F3B 55%, var(--bg-bottom) 100%);
+  }
+
+  a { color: var(--gold); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  :focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 3px; border-radius: 4px; }
+
+  .skip {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    padding: 0.6rem 1rem;
+    background: var(--parchment);
+    color: var(--ink);
+    z-index: 10;
+  }
+  .skip:focus { left: 0.75rem; top: 0.75rem; }
+
+  .wrap { max-width: 66rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2rem); }
+
+  /* ---- header ---- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    flex-wrap: wrap;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1.1rem clamp(1rem, 4vw, 2rem);
+    border-bottom: 1px solid rgba(230, 179, 37, 0.14);
+  }
+
+  .wordmark {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 1.4rem;
+    letter-spacing: 0.01em;
+    color: var(--parchment);
+  }
+  .wordmark:hover { text-decoration: none; color: var(--brass-hi); }
+
+  .topnav { display: flex; align-items: center; gap: clamp(0.9rem, 3vw, 1.6rem); flex-wrap: wrap; }
+  .topnav a {
+    font-size: 0.95rem;
+    color: rgba(243, 228, 196, 0.82);
+    letter-spacing: 0.02em;
+  }
+  .topnav a:hover { color: var(--gold); }
+  .topnav a[aria-current="page"] { color: var(--parchment); border-bottom: 1px solid var(--gold); }
+
+  .topnav .store-link {
+    padding: 0.42rem 0.95rem;
+    border: 1px solid rgba(230, 179, 37, 0.55);
+    border-radius: 999px;
+    color: var(--parchment);
+    font-size: 0.9rem;
+  }
+  .topnav .store-link:hover { background: rgba(230, 179, 37, 0.12); text-decoration: none; }
+
+  /* ---- hero ---- */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    text-align: center;
+    padding: clamp(3.25rem, 9vw, 6.5rem) clamp(1.1rem, 4vw, 2rem) clamp(3.5rem, 8vw, 6rem);
+  }
+
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background: url("assets/hero.jpg") center 42% / cover no-repeat;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(90% 80% at 50% 42%, rgba(10, 34, 44, 0.78) 0%, rgba(10, 34, 44, 0.86) 62%, rgba(10, 34, 44, 0.96) 100%),
+      linear-gradient(180deg, rgba(20, 64, 79, 0.5) 0%, rgba(10, 34, 44, 0.66) 55%, var(--bg-bottom) 100%);
+  }
+
+  .eyebrow {
+    margin: 0 0 1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: clamp(2.9rem, 13vw, 6.2rem);
+    line-height: 0.98;
+    letter-spacing: -0.005em;
+    color: var(--parchment);
+    text-shadow: 0 2px 0 rgba(43, 33, 22, 0.45), 0 16px 48px rgba(0, 0, 0, 0.55);
+  }
+
+  @supports (background-clip: text) {
+    .hero h1 {
+      background: linear-gradient(180deg, var(--brass-hi) 0%, var(--gold) 58%, var(--brass-lo) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+  }
+
+  .hero .tagline {
+    margin: 1.15rem auto 0;
+    max-width: 26rem;
+    font-family: var(--serif);
+    font-size: clamp(1.15rem, 3.4vw, 1.55rem);
+    line-height: 1.35;
+    color: var(--parchment);
+  }
+
+  .hero .lede {
+    margin: 1.15rem auto 0;
+    max-width: 34rem;
+    color: rgba(243, 228, 196, 0.9);
+    font-size: clamp(1rem, 2.4vw, 1.08rem);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+
+  .hero .actions { margin-top: 2rem; display: flex; flex-direction: column; align-items: center; gap: 0.85rem; }
+
+  .btn {
+    display: inline-block;
+    padding: 0.9rem 1.7rem;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--brass-hi) 0%, var(--gold) 58%, var(--brass-lo) 100%);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 1.02rem;
+    letter-spacing: 0.01em;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  .btn:hover { text-decoration: none; filter: brightness(1.06); }
+
+  .under-btn { font-size: 0.9rem; color: var(--muted); }
+
+  /* ---- sections ---- */
+  section { padding: clamp(3rem, 7vw, 5rem) 0; }
+
+  h2 {
+    margin: 0 0 0.7rem;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: clamp(1.65rem, 4.4vw, 2.3rem);
+    line-height: 1.15;
+    color: var(--parchment);
+  }
+
+  .lede {
+    margin: 0;
+    max-width: 42rem;
+    color: var(--muted);
+    font-size: clamp(1rem, 2.3vw, 1.08rem);
+  }
+
+  .section-head { margin-bottom: clamp(1.75rem, 4vw, 2.5rem); }
+
+  /* ---- screenshots ---- */
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.9rem, 2.5vw, 1.5rem);
+    max-width: 60rem;
+    margin: 0 auto;
+  }
+
+  .shots figure { margin: 0; }
+
+  .shots img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    border: 1px solid var(--hairline);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .shots figcaption {
+    margin-top: 0.65rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--muted);
     text-align: center;
   }
-  h1 { font-size: 2rem; }
-  .muted { opacity: 0.65; font-size: 0.95rem; }
-  a { color: inherit; }
-  .links { margin-top: 2rem; display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap; }
+
+  /* ---- steps ---- */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 1.6rem);
+    margin-top: 2.25rem;
+    counter-reset: step;
+  }
+
+  .step { position: relative; padding-top: 3rem; }
+  .step::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 2.15rem;
+    height: 2.15rem;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid rgba(230, 179, 37, 0.5);
+    background: rgba(18, 54, 66, 0.8);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--gold);
+  }
+
+  .step h3 {
+    margin: 0 0 0.4rem;
+    font-family: var(--serif);
+    font-size: 1.18rem;
+    color: var(--parchment);
+  }
+  .step p { margin: 0; font-size: 0.96rem; color: var(--muted); }
+
+  /* ---- feature cards ---- */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: clamp(0.9rem, 2vw, 1.25rem);
+    margin-top: 2.25rem;
+  }
+
+  .card {
+    padding: 1.45rem 1.35rem;
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    background: linear-gradient(160deg, rgba(18, 54, 66, 0.92), rgba(10, 34, 44, 0.92));
+  }
+
+  .card h3 {
+    margin: 0 0 0.45rem;
+    font-family: var(--serif);
+    font-size: 1.12rem;
+    line-height: 1.25;
+    color: var(--gold);
+  }
+  .card p { margin: 0; font-size: 0.94rem; color: var(--muted); }
+
+  /* ---- closing ---- */
+  .closing {
+    text-align: center;
+    padding: clamp(3.5rem, 8vw, 6rem) 0 clamp(2rem, 5vw, 3rem);
+  }
+  .closing .icon {
+    display: block;
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 1.5rem;
+    border-radius: 22px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(230, 179, 37, 0.25);
+  }
+  .closing p { margin: 0 auto; max-width: 34rem; color: var(--muted); }
+  .closing .actions { margin-top: 1.9rem; display: flex; flex-direction: column; align-items: center; gap: 0.8rem; }
+  .fine { font-size: 0.86rem; color: rgba(243, 228, 196, 0.6); }
+
+  /* ---- footer ---- */
+  .site-footer {
+    border-top: 1px solid rgba(230, 179, 37, 0.16);
+    padding: 2.5rem clamp(1rem, 4vw, 2rem) 3.5rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .site-footer nav {
+    display: flex;
+    gap: 1.25rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.1rem;
+  }
+  .site-footer a { color: var(--gold); }
+  .site-footer p { margin: 0.2rem 0; }
+
+  @media (max-width: 760px) {
+    .shots { grid-template-columns: 1fr; max-width: 34rem; }
+    .steps { grid-template-columns: 1fr; }
+    .step { padding-top: 0; padding-left: 3rem; min-height: 2.15rem; }
+    .step::before { top: -0.1rem; }
+  }
+
+  @media (max-width: 420px) {
+    .topbar { justify-content: center; text-align: center; }
+    .topnav { justify-content: center; }
+  }
 </style>
 </head>
 <body>
-  <h1>Tradecrest</h1>
-  <p>A calm, real-time trading tycoon for iPhone, iPad and Mac.</p>
-  <p class="muted">Formerly Tradewinds.</p>
-  <p><a href="https://apps.apple.com/app/id6832769112"><strong>View on the App Store</strong></a></p>
-  <div class="links">
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="wordmark" href="index.html">Tradecrest</a>
+  <nav class="topnav" aria-label="Site">
+    <a href="support.html">Support</a>
+    <a href="privacy.html">Privacy</a>
+    <a class="store-link" href="https://apps.apple.com/app/id6832769112">App Store</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <p class="eyebrow">A calm, real-time trading tycoon</p>
+    <h1>Tradecrest</h1>
+    <p class="tagline">Turn the tide. Build a trading empire.</p>
+    <p class="lede">Start in debt on an illustrated sea of twelve cities. Buy low, sell high, and set
+    repeating trade loops that keep earning while you are away.</p>
+    <div class="actions">
+      <a class="btn" href="https://apps.apple.com/app/id6832769112">View on the App Store</a>
+      <span class="under-btn">One purchase &middot; iPhone, iPad and Mac &middot; no ads, no in-app purchases</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <h2>A trading company you can leave alone</h2>
+        <p class="lede">Tradecrest is a commodity-trading tycoon with no timer to beat. You own one small
+        company in the Verdant Sea — twelve cities, six commodities, four rival houses — and you begin
+        owing money. Every market drifts on its own supply, demand and price cycle, so the work is
+        finding the loops that pay and letting them repeat.</p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="shots">
+        <figure>
+          <img src="assets/shot-map-city.jpg" width="900" height="414" loading="lazy"
+               alt="A city card for Greenfield over the illustrated map, with stone and wood prices, the home-city flag and the compass ring marking the selected city.">
+          <figcaption>Buy where a city makes it, sell where it wants it.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/shot-price-history.jpg" width="900" height="414" loading="lazy"
+               alt="The three-day price chart for coffee in Porto Vela, showing the buy price, the sell price and the city's normal price.">
+          <figcaption>Three days of buy, sell and normal price, one tap from any market row.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/shot-market.jpg" width="900" height="414" loading="lazy"
+               alt="The Market panel listing electronics, fabric and coffee with the best buying and selling city for each and a past-day margin line.">
+          <figcaption>Every commodity, its best spread across the sea, and the margin it paid.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/shot-rivals.jpg" width="900" height="414" loading="lazy"
+               alt="The Rivals list: the player's company ranked first beside two rival trading houses with their portraits.">
+          <figcaption>Four rival houses trade the same markets — and notice when you take their lanes.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>How a run goes</h2>
+      <div class="steps">
+        <div class="step">
+          <h3>Start in debt</h3>
+          <p>One office, a little cash and a loan to clear. The markets are already moving before you
+          touch anything, and there is nothing to lose for good: take a loan or sell an asset and
+          rebuild.</p>
+        </div>
+        <div class="step">
+          <h3>Draw a loop</h3>
+          <p>Buy a truck or a ship, then give it a repeating route — load stone in Ironfell, sell it in
+          Greenfield, come back for more. Each vehicle keeps its own orders and trades every lap.</p>
+        </div>
+        <div class="step">
+          <h3>Leave it running</h3>
+          <p>Close the app. The world keeps trading while you are away, and a welcome-back summary
+          shows what your routes earned, what moved, and what to look at next.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The sea, and what moves on it</h2>
+        <p class="lede">Depth without noise: prices with a memory, rivals with opinions, and a campaign
+        laid out as a journey rather than a checklist.</p>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <h3>Twelve cities, one sea</h3>
+          <p>Eight ports and four inland towns on a single hand-illustrated world. Each city makes some
+          commodities and needs others, and the roads and sea lanes between them are fixed.</p>
+        </div>
+        <div class="card">
+          <h3>Markets with memory</h3>
+          <p>Six commodities with their own supply, demand and price cycles, so no two markets move in
+          step. Every price shows whether it is cheap or pricey here and which way the next six hours
+          point.</p>
+        </div>
+        <div class="card">
+          <h3>Loops that run themselves</h3>
+          <p>Trucks on the roads and ships between the ports, each with capacity, speed and running
+          costs. Give a vehicle a buy in one city and a sell in another and it trades the loop for
+          you.</p>
+        </div>
+        <div class="card">
+          <h3>Rivals who answer</h3>
+          <p>Four rival houses trade the same markets, expand onto routes of their own, and comment when
+          you share a lane or pass them in the rankings.</p>
+        </div>
+        <div class="card">
+          <h3>A journey you can see</h3>
+          <p>Five stages and thirty-four achievements on one pannable tree, opened from the stage pill in
+          the top bar. What you have earned stays earned, including in a career you already started.</p>
+        </div>
+        <div class="card">
+          <h3>Built to be left alone</h3>
+          <p>No ads, no in-app purchases, no subscription and no account, and the game never asks for a
+          network. Saves stay on your own device.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <img class="icon" src="assets/apple-touch-icon.png" width="88" height="88" loading="lazy"
+           alt="The Tradecrest app icon: a brass compass star over a ship's bow.">
+      <h2>Start in debt. End on top.</h2>
+      <p>The Verdant Sea is already trading. Take a loan, buy a truck, and set the trade winds in your
+      favour.</p>
+      <div class="actions">
+        <a class="btn" href="https://apps.apple.com/app/id6832769112">View on the App Store</a>
+        <span class="fine">$1.99 &middot; iPhone, iPad and Mac, in landscape &middot; 4+ &middot; one purchase</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <nav aria-label="Footer">
     <a href="support.html">Support</a>
     <a href="privacy.html">Privacy Policy</a>
-  </div>
+    <a href="https://apps.apple.com/app/id6832769112">App Store</a>
+    <a href="mailto:ben.ryder.mogensen@icloud.com">ben.ryder.mogensen@icloud.com</a>
+  </nav>
+  <p>Made by Benjamin Mogensen.</p>
+  <p class="fine">&copy; 2026 Benjamin Mogensen.</p>
+</footer>
+
 </body>
 </html>
